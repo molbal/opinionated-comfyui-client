@@ -1,12 +1,12 @@
 <?php
 
-namespace VendorName\Skeleton\Commands;
+namespace Molbal\ComfyClient\Commands;
 
 use Illuminate\Console\Command;
 
-class SkeletonCommand extends Command
+class ComfyClientCommand extends Command
 {
-    public $signature = 'skeleton';
+    public $signature = 'opinionated-comfyui-client';
 
     public $description = 'My command';
 
