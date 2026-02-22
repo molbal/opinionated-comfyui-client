@@ -2,9 +2,9 @@
 
 namespace Molbal\ComfyClient;
 
+use Molbal\ComfyClient\Commands\ComfyClientVerifyCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Molbal\ComfyClient\Commands\ComfyClientCommand;
 
 class ComfyClientServiceProvider extends PackageServiceProvider
 {
@@ -18,8 +18,15 @@ class ComfyClientServiceProvider extends PackageServiceProvider
         $package
             ->name('opinionated-comfyui-client')
             ->hasConfigFile()
-            ->hasViews()
-            ->hasMigration('create_opinionated_comfyui_client_table')
-            ->hasCommand(ComfyClientCommand::class);
+//            ->hasViews()
+//            ->hasMigration('create_opinionated_comfyui_client_table')
+            ->hasCommand(ComfyClientVerifyCommand::class);
+    }
+
+    public function packageRegistered(): void
+    {
+        $this->app->singleton(ComfyClient::class, function ($app) {
+            return new ComfyClient;
+        });
     }
 }
