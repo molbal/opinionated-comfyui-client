@@ -1,0 +1,160 @@
+{
+  "text_encode_positive": {
+    "inputs": {
+      "text": [
+        "prompt_positive",
+        0
+      ],
+      "clip": [
+        "lora_loader",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+  "text_encode_negative": {
+    "inputs": {
+      "text": [
+        "prompt_negative",
+        0
+      ],
+      "clip": [
+        "lora_loader",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+  "8": {
+    "inputs": {
+      "samples": [
+        "ksampler",
+        0
+      ],
+      "vae": [
+        "load_checkpoint",
+        2
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "lora_loader": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": true,
+        "lora": "illustrious\\_red7cat_NAIXL.safetensors",
+        "strength": 1
+      },
+      "lora_2": {
+        "on": false,
+        "lora": "illustrious\\Dungeon_Squad_IllustriousV5.safetensors",
+        "strength": 1
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "load_checkpoint",
+        0
+      ],
+      "clip": [
+        "load_checkpoint",
+        1
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)"
+    }
+  },
+  "prompt_positive": {
+    "inputs": {
+      "value": ""
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "positive prompt"
+    }
+  },
+  "prompt_negative": {
+    "inputs": {
+      "value": ""
+    },
+    "class_type": "PrimitiveString",
+    "_meta": {
+      "title": "negative prompt"
+    }
+  },
+  "save_image_websocket": {
+    "inputs": {
+      "images": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "SaveImageWebsocket",
+    "_meta": {
+      "title": "SaveImageWebsocket"
+    }
+  },
+  "load_checkpoint": {
+    "inputs": {
+      "ckpt_name": "prefectiousXLNSFW_v10.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Checkpoint"
+    }
+  },
+  "empty_latent_image": {
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image"
+    }
+  },
+  "ksampler": {
+    "inputs": {
+      "seed": 179137686333829,
+      "steps": 20,
+      "cfg": 8,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1,
+      "model": [
+        "lora_loader",
+        0
+      ],
+      "positive": [
+        "text_encode_positive",
+        0
+      ],
+      "negative": [
+        "text_encode_negative",
+        0
+      ],
+      "latent_image": [
+        "empty_latent_image",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  }
+}

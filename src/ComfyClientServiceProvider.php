@@ -18,8 +18,6 @@ class ComfyClientServiceProvider extends PackageServiceProvider
         $package
             ->name('opinionated-comfyui-client')
             ->hasConfigFile()
-//            ->hasViews()
-//            ->hasMigration('create_opinionated_comfyui_client_table')
             ->hasCommand(ComfyClientVerifyCommand::class);
     }
 
@@ -28,5 +26,12 @@ class ComfyClientServiceProvider extends PackageServiceProvider
         $this->app->singleton(ComfyClient::class, function ($app) {
             return new ComfyClient;
         });
+    }
+
+    public function packageBooted(): void
+    {
+        $this->publishes([
+            $this->package->basePath('../resources/workflows') => base_path('resources/workflows/opinionated-comfyui-client'),
+        ], 'opinionated-comfyui-client-workflows');
     }
 }
