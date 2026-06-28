@@ -6,7 +6,7 @@ use Molbal\ComfyClient\Pipelines\SimpleText2Image\BaseSimpleText2ImagePipeline;
 
 trait HasNegativePrompt
 {
-    public function setPositivePrompt(string $prompt): static
+    public function setNegativePrompt(string $prompt): static
     {
         /** @var $this BaseSimpleText2ImagePipeline */
         $this->setNodeInput('prompt_negative', 'value', $prompt);

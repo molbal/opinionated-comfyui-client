@@ -1,60 +1,91 @@
-# An opinionated client for easily interacting with ComfyUI backends 
+# Opinionated ComfyUI Client
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/molbal/opinionated-comfyui-client.svg?style=flat-square)](https://packagist.org/packages/molbal/opinionated-comfyui-client)
-[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/molbal/opinionated-comfyui-client/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/molbal/opinionated-comfyui-client/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/molbal/opinionated-comfyui-client/fix-php-code-style-issues.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/molbal/opinionated-comfyui-client/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/molbal/opinionated-comfyui-client.svg?style=flat-square)](https://packagist.org/packages/molbal/opinionated-comfyui-client)
+An opinionated PHP client for easily interacting with ComfyUI backends via WebSocket. Built for Laravel developers who need reliable, typed access to Stable Diffusion workflows.
 
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
+## Features
 
-## Support us
+- **WebSocket connection** to ComfyUI server
+- **Modular pipeline system** with traits and concern-based design
+- **Text-to-image support** with configurable parameters
+- **Sampler & scheduler support** (50+ options)
+- **Type-safe configuration** with Laravel service provider
+- **Workflow publishing** for saved configurations
 
-[<img src="https://github-ads.s3.eu-central-1.amazonaws.com/opinionated-comfyui-client.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/opinionated-comfyui-client)
+## Requirements
 
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
+- PHP ^8.4
+- Laravel ^11.0 or ^12.0
+- Node.js (for ComfyUI backend)
 
 ## Installation
-
-You can install the package via composer:
 
 ```bash
 composer require molbal/opinionated-comfyui-client
 ```
 
-You can publish and run the migrations with:
-
-```bash
-php artisan vendor:publish --tag="opinionated-comfyui-client-migrations"
-php artisan migrate
-```
-
-You can publish the config file with:
+Publish the configuration:
 
 ```bash
 php artisan vendor:publish --tag="opinionated-comfyui-client-config"
 ```
 
-This is the contents of the published config file:
+## Usage
+
+Basic client initialization:
+
+```php
+use Molbal\ComfyClient\ComfyClient;
+
+$client = new ComfyClient('localhost:8188');
+
+// Verify connection
+if ($client->verifyConnection()) {
+    echo "Connected successfully!\n";
+}
+```
+
+Create a text-to-image pipeline:
+
+```php
+use Molbal\ComfyClient\Enums\Sampler;
+use Molbal\ComfyClient\Enums\Scheduler;
+use Molbal\ComfyClient\Pipelines\SimpleText2Image\SimpleText2ImagePipeline;
+
+$pipeline = new SimpleText2ImagePipeline;
+
+// Set prompt and parameters
+$pipeline
+    ->setPositivePrompt("A beautiful sunset")
+    ->setNegativePrompt("blurry, low quality")
+    ->setSampler(Sampler::DPMPP_2M)
+    ->setScheduler(Scheduler::KARRAS)
+    ->setSteps(20)
+    ->setCFG(7.5);
+
+// Get workflow for execution
+$workflow = $pipeline->getWorkflow();
+```
+
+## Configuration
+
+Configuration is stored in `config/opinionated-comfyui-client.php`:
 
 ```php
 return [
+    'server_address' => 'localhost:8188',
+    'client_id' => null, // optional, generates UUID if not set
 ];
 ```
 
-Optionally, you can publish the views using
+## Architecture
 
-```bash
-php artisan vendor:publish --tag="opinionated-comfyui-client-views"
-```
+The client uses a modular architecture with:
 
-## Usage
-
-```php
-$comfyClient = new Molbal\ComfyClient();
-echo $comfyClient->echoPhrase('Hello, Molbal!');
-```
+- **Concrete pipelines** that load bundled workflow templates
+- **Base pipelines** that guard workflow node/input mutations
+- **Concern-based design** for reusable functionality (sampler, scheduler, prompts, etc.)
+- **Workflow JSON generation** using a `nodes` map compatible with the pipeline setters
+- **Service facade** for convenient usage within controllers
 
 ## Testing
 
@@ -62,23 +93,10 @@ echo $comfyClient->echoPhrase('Hello, Molbal!');
 composer test
 ```
 
-## Changelog
-
-Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
-
 ## Contributing
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-## Credits
-
-- [molbal](https://github.com/molbal)
-- [All Contributors](../../contributors)
+Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+The MIT License (MIT). Please see [LICENSE.md](LICENSE.md) for more information.

@@ -8,7 +8,7 @@ trait CanSetOutputImageSize
 {
     public function setOutputImageSize(int $width = 1024, int $height = 1024): static
     {
-        if ($width < 0 || $height < 0) {
+        if ($width <= 0 || $height <= 0) {
             throw new \InvalidArgumentException('Width and height must be greater than 0.');
         }
 
