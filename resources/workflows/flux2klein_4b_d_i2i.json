@@ -1,0 +1,412 @@
+{
+    "vae_loader": {
+        "inputs": {
+            "vae_name": "flux2-vae.safetensors"
+        },
+        "class_type": "VAELoader",
+        "_meta": {
+            "title": "Load VAE"
+        }
+    },
+    "unet_loader": {
+        "inputs": {
+            "unet_name": "flux-2-klein-4b-Q8_0.gguf"
+        },
+        "class_type": "UnetLoaderGGUF",
+        "_meta": {
+            "title": "Unet Loader (GGUF)"
+        }
+    },
+    "clip_loader": {
+        "inputs": {
+            "clip_name": "Qwen3-4B-Q4_K_M.gguf",
+            "type": "flux2"
+        },
+        "class_type": "CLIPLoaderGGUF",
+        "_meta": {
+            "title": "CLIPLoader (GGUF)"
+        }
+    },
+    "conditioning_zero_out": {
+        "inputs": {
+            "conditioning": [
+                "text_encode_positive",
+                0
+            ]
+        },
+        "class_type": "ConditioningZeroOut",
+        "_meta": {
+            "title": "ConditioningZeroOut"
+        }
+    },
+    "sampler_select": {
+        "inputs": {
+            "sampler_name": "euler_ancestral"
+        },
+        "class_type": "KSamplerSelect",
+        "_meta": {
+            "title": "KSamplerSelect"
+        }
+    },
+    "random_noise": {
+        "inputs": {
+            "noise_seed": 257
+        },
+        "class_type": "RandomNoise",
+        "_meta": {
+            "title": "RandomNoise"
+        }
+    },
+    "cfg_guider": {
+        "inputs": {
+            "cfg": 1,
+            "model": [
+                "lora_loader",
+                0
+            ],
+            "positive": [
+                "reference_latent_5",
+                0
+            ],
+            "negative": [
+                "conditioning_zero_out",
+                0
+            ]
+        },
+        "class_type": "CFGGuider",
+        "_meta": {
+            "title": "CFG Guider"
+        }
+    },
+    "sampler_custom_advanced": {
+        "inputs": {
+            "noise": [
+                "random_noise",
+                0
+            ],
+            "guider": [
+                "cfg_guider",
+                0
+            ],
+            "sampler": [
+                "sampler_select",
+                0
+            ],
+            "sigmas": [
+                "flux2_scheduler",
+                0
+            ],
+            "latent_image": [
+                "empty_latent_image",
+                0
+            ]
+        },
+        "class_type": "SamplerCustomAdvanced",
+        "_meta": {
+            "title": "SamplerCustomAdvanced"
+        }
+    },
+    "flux2_scheduler": {
+        "inputs": {
+            "steps": 4,
+            "width": [
+                "reference_image_size",
+                0
+            ],
+            "height": [
+                "reference_image_size",
+                1
+            ]
+        },
+        "class_type": "Flux2Scheduler",
+        "_meta": {
+            "title": "Flux2Scheduler"
+        }
+    },
+    "reference_vae_encode_1": {
+        "inputs": {
+            "pixels": [
+                "reference_image_1",
+                0
+            ],
+            "vae": [
+                "vae_loader",
+                0
+            ]
+        },
+        "class_type": "VAEEncode",
+        "_meta": {
+            "title": "VAEEncode1"
+        }
+    },
+    "reference_latent_1": {
+        "inputs": {
+            "conditioning": [
+                "text_encode_positive",
+                0
+            ],
+            "latent": [
+                "reference_vae_encode_1",
+                0
+            ]
+        },
+        "class_type": "ReferenceLatent",
+        "_meta": {
+            "title": "ReferenceLatent1"
+        }
+    },
+    "vae_decode": {
+        "inputs": {
+            "samples": [
+                "sampler_custom_advanced",
+                0
+            ],
+            "vae": [
+                "vae_loader",
+                0
+            ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+            "title": "VAE Decode"
+        }
+    },
+    "empty_latent_image": {
+        "inputs": {
+            "width": [
+                "reference_image_size",
+                0
+            ],
+            "height": [
+                "reference_image_size",
+                1
+            ],
+            "batch_size": [
+                "reference_image_size",
+                2
+            ]
+        },
+        "class_type": "EmptyFlux2LatentImage",
+        "_meta": {
+            "title": "Empty Flux 2 Latent"
+        }
+    },
+    "reference_image_size": {
+        "inputs": {
+            "image": [
+                "reference_image_1",
+                0
+            ]
+        },
+        "class_type": "GetImageSize",
+        "_meta": {
+            "title": "Get Image Size"
+        }
+    },
+    "text_encode_positive": {
+        "inputs": {
+            "text": "Sharp, studio quality picture of a man holding a book. The man wears a spotless clean, elegant, simple dark-burgundy sweater. The man is in the 7th floor of an office. The man is standing in front of the window.  Keep the exact composition of the man and the first reference image! Do not zoom out of the man!",
+            "clip": [
+                "lora_loader",
+                1
+            ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+            "title": "CLIP Text Encode (Prompt)"
+        }
+    },
+    "reference_vae_encode_2": {
+        "inputs": {
+            "pixels": [
+                "reference_image_2",
+                0
+            ],
+            "vae": [
+                "vae_loader",
+                0
+            ]
+        },
+        "class_type": "VAEEncode",
+        "_meta": {
+            "title": "VAEEncode2"
+        }
+    },
+    "reference_latent_2": {
+        "inputs": {
+            "conditioning": [
+                "reference_latent_1",
+                0
+            ],
+            "latent": [
+                "reference_vae_encode_2",
+                0
+            ]
+        },
+        "class_type": "ReferenceLatent",
+        "_meta": {
+            "title": "ReferenceLatent2"
+        }
+    },
+    "lora_loader": {
+        "inputs": {
+            "PowerLoraLoaderHeaderWidget": {
+                "type": "PowerLoraLoaderHeaderWidget"
+            },
+            "➕ Add Lora": "",
+            "model": [
+                "unet_loader",
+                0
+            ],
+            "clip": [
+                "clip_loader",
+                0
+            ]
+        },
+        "class_type": "Power Lora Loader (rgthree)",
+        "_meta": {
+            "title": "Power Lora Loader (rgthree)"
+        }
+    },
+    "save_image_websocket": {
+        "inputs": {
+            "images": [
+                "vae_decode",
+                0
+            ]
+        },
+        "class_type": "SaveImageWebsocket",
+        "_meta": {
+            "title": "Save Image (Websocket)"
+        }
+    },
+    "reference_image_1": {
+        "inputs": {
+            "url": "https://raw.githubusercontent.com/molbal/ComfyUI-PixelGridHelpers/refs/heads/master/assets/icon.png"
+        },
+        "class_type": "LoadImageHTTP",
+        "_meta": {
+            "title": "ReferenceImage1"
+        }
+    },
+    "reference_image_2": {
+        "inputs": {
+            "url": "https://raw.githubusercontent.com/molbal/ComfyUI-PixelGridHelpers/refs/heads/master/assets/icon.png"
+        },
+        "class_type": "LoadImageHTTP",
+        "_meta": {
+            "title": "ReferenceImage2"
+        }
+    },
+    "reference_latent_3": {
+        "inputs": {
+            "conditioning": [
+                "reference_latent_2",
+                0
+            ],
+            "latent": [
+                "reference_vae_encode_3",
+                0
+            ]
+        },
+        "class_type": "ReferenceLatent",
+        "_meta": {
+            "title": "ReferenceLatent3"
+        }
+    },
+    "reference_vae_encode_3": {
+        "inputs": {
+            "pixels": [
+                "reference_image_3",
+                0
+            ]
+        },
+        "class_type": "VAEEncode",
+        "_meta": {
+            "title": "VAEEncode3"
+        }
+    },
+    "reference_image_3": {
+        "inputs": {
+            "url": "https://raw.githubusercontent.com/molbal/ComfyUI-PixelGridHelpers/refs/heads/master/assets/icon.png"
+        },
+        "class_type": "LoadImageHTTP",
+        "_meta": {
+            "title": "ReferenceImage3"
+        }
+    },
+    "reference_latent_4": {
+        "inputs": {
+            "conditioning": [
+                "reference_latent_3",
+                0
+            ],
+            "latent": [
+                "reference_vae_encode_4",
+                0
+            ]
+        },
+        "class_type": "ReferenceLatent",
+        "_meta": {
+            "title": "ReferenceLatent4"
+        }
+    },
+    "reference_vae_encode_4": {
+        "inputs": {
+            "pixels": [
+                "reference_image_4",
+                0
+            ]
+        },
+        "class_type": "VAEEncode",
+        "_meta": {
+            "title": "VAEEncode4"
+        }
+    },
+    "reference_image_4": {
+        "inputs": {
+            "url": "https://raw.githubusercontent.com/molbal/ComfyUI-PixelGridHelpers/refs/heads/master/assets/icon.png"
+        },
+        "class_type": "LoadImageHTTP",
+        "_meta": {
+            "title": "ReferenceImage4"
+        }
+    },
+    "reference_latent_5": {
+        "inputs": {
+            "conditioning": [
+                "reference_latent_4",
+                0
+            ],
+            "latent": [
+                "reference_vae_encode_5",
+                0
+            ]
+        },
+        "class_type": "ReferenceLatent",
+        "_meta": {
+            "title": "ReferenceLatent5"
+        }
+    },
+    "reference_vae_encode_5": {
+        "inputs": {
+            "pixels": [
+                "reference_image_5",
+                0
+            ]
+        },
+        "class_type": "VAEEncode",
+        "_meta": {
+            "title": "VAEEncode5"
+        }
+    },
+    "reference_image_5": {
+        "inputs": {
+            "url": "https://raw.githubusercontent.com/molbal/ComfyUI-PixelGridHelpers/refs/heads/master/assets/icon.png"
+        },
+        "class_type": "LoadImageHTTP",
+        "_meta": {
+            "title": "ReferenceImage5"
+        }
+    }
+}

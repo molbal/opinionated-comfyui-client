@@ -3,7 +3,7 @@
 use Illuminate\Support\Str;
 use Molbal\ComfyClient\ComfyClient;
 use Molbal\ComfyClient\Exceptions\ComfyApiError;
-use Molbal\ComfyClient\Pipelines\SimpleText2Image\BaseSimpleText2ImagePipeline;
+use Molbal\ComfyClient\Pipelines\Contracts\ComfyWorkflowPipeline;
 
 class FakeComfyHttpClient extends ComfyClient
 {
@@ -25,7 +25,7 @@ class FakeComfyHttpClient extends ComfyClient
 
     public ?array $queuePromptAndWaitResult = null;
 
-    public function queuePromptAndWait(array|BaseSimpleText2ImagePipeline $prompt): array
+    public function queuePromptAndWait(array|ComfyWorkflowPipeline $prompt): array
     {
         if ($this->queuePromptAndWaitResult !== null) {
             return $this->queuePromptAndWaitResult;

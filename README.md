@@ -9,6 +9,7 @@ An opinionated PHP client for easily interacting with ComfyUI backends via WebSo
 - **Queue-and-wait execution** that collects images from WebSocket output nodes or falls back to history outputs
 - **Modular pipeline system** with traits and concern-based design
 - **Text-to-image support** with configurable parameters
+- **Image-to-image support** with up to five URL-based input images
 - **Sampler & scheduler support** (50+ options)
 - **Type-safe configuration** with Laravel service provider
 - **Workflow publishing** for saved configurations
@@ -73,14 +74,14 @@ Use `queueAndWaitImages()` when the request should block until ComfyUI finishes 
 
 ```php
 use Molbal\ComfyClient\ComfyClient;
-use Molbal\ComfyClient\Pipelines\SimpleText2Image\BaseSimpleText2ImagePipeline;
+use Molbal\ComfyClient\Pipelines\Contracts\ComfyWorkflowPipeline;
 use Molbal\ComfyClient\Pipelines\SimpleText2Image\Krea2Text2ImagePipeline;
 
 $client = new ComfyClient('http://127.0.0.1:8188');
 
 function generateImagesSync(
     ComfyClient $client,
-    BaseSimpleText2ImagePipeline $pipeline,
+    ComfyWorkflowPipeline $pipeline,
     string $outputNodeTitle = 'Save Image (Websocket)',
 ): array {
     return $client->queueAndWaitImages($pipeline, $outputNodeTitle);
@@ -110,9 +111,9 @@ Use `queuePrompt()` when the app should enqueue work and handle completion later
 
 ```php
 use Molbal\ComfyClient\ComfyClient;
-use Molbal\ComfyClient\Pipelines\SimpleText2Image\BaseSimpleText2ImagePipeline;
+use Molbal\ComfyClient\Pipelines\Contracts\ComfyWorkflowPipeline;
 
-function queueImagesAsync(ComfyClient $client, BaseSimpleText2ImagePipeline $pipeline): string
+function queueImagesAsync(ComfyClient $client, ComfyWorkflowPipeline $pipeline): string
 {
     $response = $client->queuePrompt($pipeline);
 
@@ -145,6 +146,14 @@ Bundled text-to-image pipelines:
 | `Krea2Text2ImagePipeline` | Krea 2 text-to-image |
 | `ZImageTurboText2ImagePipeline` | Z Image Turbo text-to-image |
 
+Bundled image-to-image pipelines:
+
+| Pipeline | Workflow |
+| --- | --- |
+| `SimpleImage2ImagePipeline` | Default Flux 2 Klein 4B image-to-image |
+| `Flux2Klein4BImage2ImagePipeline` | Flux 2 Klein 4B image-to-image |
+| `Flux2Klein9BImage2ImagePipeline` | Flux 2 Klein 9B image-to-image |
+
 The shared setters target the matching node inputs for each workflow. For example, `setCFG()` updates `KSampler.cfg`, `CFGGuider.cfg`, or `DualModelGuider.cfg` depending on the workflow; `setSteps()` can update a `KSampler`, `Flux2Scheduler`, or `Ideogram4Scheduler`; and `setSeed()` can update either `seed` or `noise_seed`. A setter throws when the selected workflow does not have a matching node input.
 
 Common text-to-image setters:
@@ -163,6 +172,8 @@ Common text-to-image setters:
 | `setClip(string $filename)` | Sets the CLIP loader filename where available. |
 | `setVAE(string $filename)` | Sets the VAE loader filename where available. |
 | `setLora(string $filename, float|int $strength = 1, int $slot = 1, bool $on = true)` | Sets a LoRA slot on the primary LoRA loader. |
+| `setInputImageUrl(string $url, int $slot = 1)` | Sets one image-to-image input URL. |
+| `setInputImageUrls(array $urls)` | Sets up to five image-to-image input URLs. |
 
 Krea 2 example:
 
@@ -205,6 +216,32 @@ $workflow = (new Flux2Klein4BText2ImagePipeline)
     ->setOutputImageSize(1088, 2048)
     ->getWorkflow();
 ```
+
+Flux 2 Klein image-to-image example:
+
+```php
+use Molbal\ComfyClient\Pipelines\SimpleImage2Image\Flux2Klein4BImage2ImagePipeline;
+
+$workflow = (new Flux2Klein4BImage2ImagePipeline)
+    ->setPositivePrompt('Keep the composition, render as a quiet editorial portrait')
+    ->setInputImageUrls([
+        'https://example.com/reference-1.png',
+        'https://example.com/reference-2.png',
+        'https://example.com/reference-3.png',
+        'https://example.com/reference-4.png',
+        'https://example.com/reference-5.png',
+    ])
+    ->setModel('flux-2-klein-4b-Q8_0.gguf')
+    ->setClip('Qwen3-4B-Q4_K_M.gguf')
+    ->setVAE('flux2-vae.safetensors')
+    ->setSampler('euler_ancestral')
+    ->setSteps(4)
+    ->setSeed(257)
+    ->setCFG(1)
+    ->getWorkflow();
+```
+
+Image-to-image input images must be absolute `http://` or `https://` URLs. Flux image-to-image workflows derive width, height, and batch size from the first input image, so `setOutputImageSize()` is intentionally not available for those workflows.
 
 Z Image Turbo example:
 
@@ -274,6 +311,8 @@ $client->interrupt();
 
 HTTP failures and ComfyUI execution failures throw `Molbal\ComfyClient\Exceptions\ComfyApiError`.
 
+`queuePrompt()`, `queuePromptAndWait()`, and `queueAndWaitImages()` accept either a raw ComfyUI prompt array or any pipeline implementing `Molbal\ComfyClient\Pipelines\Contracts\ComfyWorkflowPipeline`.
+
 ## Configuration
 
 Configuration is stored in `config/opinionated-comfyui-client.php`:
@@ -296,6 +335,7 @@ The client uses a modular architecture with:
 
 - **Concrete pipelines** that load bundled workflow templates
 - **Base pipelines** that guard workflow node/input mutations
+- **Pipeline contracts** for queueable workflows and URL-based image reference inputs
 - **Concern-based design** for reusable functionality (sampler, scheduler, prompts, etc.)
 - **HTTP API execution helpers** using PHP's native stream transport
 - **WebSocket result collection** using ComfyUI execution events and binary image payloads

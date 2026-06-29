@@ -4,9 +4,10 @@ namespace Molbal\ComfyClient\Pipelines\SimpleText2Image;
 
 use InvalidArgumentException;
 use JsonException;
+use Molbal\ComfyClient\Pipelines\Contracts\ComfyWorkflowPipeline;
 use RuntimeException;
 
-class BaseSimpleText2ImagePipeline
+class BaseSimpleText2ImagePipeline implements ComfyWorkflowPipeline
 {
     protected array $workflow = [];
 

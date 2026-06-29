@@ -5,7 +5,7 @@ namespace Molbal\ComfyClient;
 use Illuminate\Support\Str;
 use JsonException;
 use Molbal\ComfyClient\Exceptions\ComfyApiError;
-use Molbal\ComfyClient\Pipelines\SimpleText2Image\BaseSimpleText2ImagePipeline;
+use Molbal\ComfyClient\Pipelines\Contracts\ComfyWorkflowPipeline;
 use Stringable;
 use Throwable;
 use WebSocket\Client;
@@ -44,10 +44,10 @@ class ComfyClient
     }
 
     /**
-     * @param  array<string, mixed>|BaseSimpleText2ImagePipeline  $prompt
+     * @param  array<string, mixed>|ComfyWorkflowPipeline  $prompt
      * @return array<string, mixed>
      */
-    public function queuePrompt(array|BaseSimpleText2ImagePipeline $prompt, ?string $clientId = null): array
+    public function queuePrompt(array|ComfyWorkflowPipeline $prompt, ?string $clientId = null): array
     {
         $payload = ['prompt' => $this->workflowFromPrompt($prompt)];
 
@@ -61,10 +61,10 @@ class ComfyClient
     /**
      * Queue a prompt, listen to ComfyUI's WebSocket events, and return binary images sent by websocket nodes.
      *
-     * @param  array<string, mixed>|BaseSimpleText2ImagePipeline  $prompt
+     * @param  array<string, mixed>|ComfyWorkflowPipeline  $prompt
      * @return array{0: string, 1: array<int, string>}
      */
-    public function queuePromptAndWait(array|BaseSimpleText2ImagePipeline $prompt): array
+    public function queuePromptAndWait(array|ComfyWorkflowPipeline $prompt): array
     {
         $clientId = (string) Str::uuid();
         $response = $this->queuePrompt($prompt, $clientId);
@@ -134,10 +134,10 @@ class ComfyClient
     }
 
     /**
-     * @param  array<string, mixed>|BaseSimpleText2ImagePipeline  $prompt
+     * @param  array<string, mixed>|ComfyWorkflowPipeline  $prompt
      * @return array<string, string>
      */
-    public function queueAndWaitImages(array|BaseSimpleText2ImagePipeline $prompt, string $outputNodeTitle): array
+    public function queueAndWaitImages(array|ComfyWorkflowPipeline $prompt, string $outputNodeTitle): array
     {
         $workflow = $this->workflowFromPrompt($prompt);
         [$promptId, $images] = $this->queuePromptAndWait($workflow);
@@ -559,12 +559,12 @@ class ComfyClient
     }
 
     /**
-     * @param  array<string, mixed>|BaseSimpleText2ImagePipeline  $prompt
+     * @param  array<string, mixed>|ComfyWorkflowPipeline  $prompt
      * @return array<string, mixed>
      */
-    protected function workflowFromPrompt(array|BaseSimpleText2ImagePipeline $prompt): array
+    protected function workflowFromPrompt(array|ComfyWorkflowPipeline $prompt): array
     {
-        if ($prompt instanceof BaseSimpleText2ImagePipeline) {
+        if ($prompt instanceof ComfyWorkflowPipeline) {
             return $prompt->getWorkflow();
         }
 
