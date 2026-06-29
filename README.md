@@ -66,6 +66,36 @@ $pipeline
 $workflow = $pipeline->getWorkflow();
 ```
 
+Bundled text-to-image pipelines:
+
+| Pipeline | Workflow |
+| --- | --- |
+| `SimpleText2ImagePipeline` | SDXL text-to-image |
+| `Flux2Klein4BText2ImagePipeline` | Flux 2 Klein 4B text-to-image |
+| `Flux2Klein9BText2ImagePipeline` | Flux 2 Klein 9B text-to-image |
+| `Ideogram4Text2ImagePipeline` | Ideogram 4 text-to-image |
+| `Krea2Text2ImagePipeline` | Krea 2 text-to-image |
+| `ZImageTurboText2ImagePipeline` | Z Image Turbo text-to-image |
+
+The shared setters target the matching node inputs for each workflow. For example, `setCFG()` updates `KSampler.cfg`, `CFGGuider.cfg`, or `DualModelGuider.cfg` depending on the workflow; `setSteps()` can update a `KSampler`, `Flux2Scheduler`, or `Ideogram4Scheduler`; and `setSeed()` can update either `seed` or `noise_seed`.
+
+Model resource setters are available where the workflow has matching loader nodes:
+
+```php
+use Molbal\ComfyClient\Pipelines\SimpleText2Image\Ideogram4Text2ImagePipeline;
+
+$pipeline = new Ideogram4Text2ImagePipeline;
+
+$pipeline
+    ->setPositivePrompt('Editorial fashion portrait')
+    ->setModel('ideogram4_primary.safetensors')
+    ->setNegativeModel('ideogram4_unconditional.safetensors')
+    ->setClip('Qwen3VL-8B-Instruct-Q8_0.gguf')
+    ->setVAE('flux2-vae.safetensors')
+    ->setLora('primary-style.safetensors', strength: 0.8)
+    ->setNegativeModelLora('negative-style.safetensors', strength: 0.5);
+```
+
 ## Configuration
 
 Configuration is stored in `config/opinionated-comfyui-client.php`:
@@ -84,7 +114,7 @@ The client uses a modular architecture with:
 - **Concrete pipelines** that load bundled workflow templates
 - **Base pipelines** that guard workflow node/input mutations
 - **Concern-based design** for reusable functionality (sampler, scheduler, prompts, etc.)
-- **Workflow JSON generation** using a `nodes` map compatible with the pipeline setters
+- **Workflow JSON generation** using ComfyUI's top-level prompt node map
 - **Service facade** for convenient usage within controllers
 
 ## Testing

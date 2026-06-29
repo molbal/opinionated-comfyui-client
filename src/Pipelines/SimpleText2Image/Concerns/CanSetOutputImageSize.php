@@ -13,8 +13,8 @@ trait CanSetOutputImageSize
         }
 
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('empty_latent_image', 'width', $width);
-        $this->setNodeInput('empty_latent_image', 'height', $height);
+        $this->setAnyNodeInput($this->widthInputs(), $width);
+        $this->setAnyNodeInput($this->heightInputs(), $height);
 
         return $this;
     }

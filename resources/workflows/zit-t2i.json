@@ -1,0 +1,138 @@
+{
+    "vae_loader": {
+        "inputs": {
+            "vae_name": "z-image-vae.safetensors"
+        },
+        "class_type": "VAELoader",
+        "_meta": {
+            "title": "Load VAE"
+        }
+    },
+    "vae_decode": {
+        "inputs": {
+            "samples": [
+                "ksampler",
+                0
+            ],
+            "vae": [
+                "vae_loader",
+                0
+            ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+            "title": "VAE Decode"
+        }
+    },
+    "text_encode_positive": {
+        "inputs": {
+            "text": "",
+            "clip": [
+                "clip_loader",
+                0
+            ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+            "title": "CLIP Text Encode (Positive Prompt)"
+        }
+    },
+    "empty_latent_image": {
+        "inputs": {
+            "width": 768,
+            "height": 768,
+            "batch_size": 1
+        },
+        "class_type": "EmptySD3LatentImage",
+        "_meta": {
+            "title": "EmptySD3LatentImage"
+        }
+    },
+    "ksampler": {
+        "inputs": {
+            "seed": 1020551217802382,
+            "steps": 8,
+            "cfg": 1,
+            "sampler_name": "euler_ancestral",
+            "scheduler": "simple",
+            "denoise": 1,
+            "model": [
+                "model_sampling_aura_flow",
+                0
+            ],
+            "positive": [
+                "text_encode_positive",
+                0
+            ],
+            "negative": [
+                "text_encode_negative",
+                0
+            ],
+            "latent_image": [
+                "empty_latent_image",
+                0
+            ]
+        },
+        "class_type": "KSampler",
+        "_meta": {
+            "title": "KSampler"
+        }
+    },
+    "model_sampling_aura_flow": {
+        "inputs": {
+            "shift": 3,
+            "model": [
+                "unet_loader",
+                0
+            ]
+        },
+        "class_type": "ModelSamplingAuraFlow",
+        "_meta": {
+            "title": "ModelSamplingAuraFlow"
+        }
+    },
+    "text_encode_negative": {
+        "inputs": {
+            "text": "",
+            "clip": [
+                "clip_loader",
+                0
+            ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+            "title": "CLIP Text Encode (Negative Prompt)"
+        }
+    },
+    "unet_loader": {
+        "inputs": {
+            "unet_name": "z-image-turbo-Q8_0.gguf"
+        },
+        "class_type": "UnetLoaderGGUF",
+        "_meta": {
+            "title": "Unet Loader (GGUF)"
+        }
+    },
+    "clip_loader": {
+        "inputs": {
+            "clip_name": "Qwen3-4B-Q4_K_M.gguf",
+            "type": "lumina2"
+        },
+        "class_type": "CLIPLoaderGGUF",
+        "_meta": {
+            "title": "CLIPLoader (GGUF)"
+        }
+    },
+    "save_image_websocket": {
+        "inputs": {
+            "images": [
+                "vae_decode",
+                0
+            ]
+        },
+        "class_type": "SaveImageWebsocket",
+        "_meta": {
+            "title": "Save Image (Websocket)"
+        }
+    }
+}

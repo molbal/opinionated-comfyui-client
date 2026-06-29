@@ -9,7 +9,7 @@ trait HasSeed
     public function setSeed(int $seed = 80085): static
     {
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('ksampler', 'seed', $seed);
+        $this->setAnyNodeInput($this->seedInputs(), $seed);
 
         return $this;
     }

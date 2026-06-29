@@ -9,7 +9,7 @@ trait HasPositivePrompt
     public function setPositivePrompt(string $prompt): static
     {
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('prompt_positive', 'value', $prompt);
+        $this->setAnyNodeInput($this->positivePromptInputs(), $prompt);
 
         return $this;
     }

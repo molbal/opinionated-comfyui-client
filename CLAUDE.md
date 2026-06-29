@@ -24,6 +24,11 @@ Molbal\ComfyClient/
 └── Pipelines/
     └── SimpleText2Image/
         ├── SimpleText2ImagePipeline.php  # Main pipeline class
+        ├── Flux2Klein4BText2ImagePipeline.php
+        ├── Flux2Klein9BText2ImagePipeline.php
+        ├── Ideogram4Text2ImagePipeline.php
+        ├── Krea2Text2ImagePipeline.php
+        ├── ZImageTurboText2ImagePipeline.php
         ├── BaseSimpleText2ImagePipeline.php # Base class with workflow management
         └── Concerns/
             ├── HasSampler.php     # Sampler configuration
@@ -37,8 +42,9 @@ Molbal\ComfyClient/
 ```
 
 **Key Design Patterns:**
-- **Concrete pipeline over a base mutator**: `SimpleText2ImagePipeline` loads the bundled workflow, while `BaseSimpleText2ImagePipeline` owns guarded node/input updates
-- **Trait-based design**: Concerns provide reusable fluent methods via `setNodeInput('ksampler', ...)`
+- **Concrete pipeline over a base mutator**: text-to-image pipeline classes load bundled workflows, while `BaseSimpleText2ImagePipeline` owns guarded node/input updates
+- **Candidate-map setters**: concerns call `setAnyNodeInput()` so one fluent setter can target `KSampler`, `KSamplerSelect`, `CFGGuider`, `Flux2Scheduler`, `RandomNoise`, and similar workflow-specific nodes
+- **Trait-based design**: Concerns provide reusable fluent methods for prompts, sampler, scheduler, seed, steps, CFG, model loaders, and LoRA slots
 - **Singleton**: `ComfyClient` registered via service provider
 - **Type-safe enums**: `Sampler` and `Scheduler` enums for type safety
 
@@ -89,33 +95,32 @@ return [
 
 ## Workflow JSON Structure
 
-The pipeline generates a ComfyUI-compatible workflow in this structure:
+Pipelines generate ComfyUI-compatible workflows with top-level prompt nodes:
 
 ```php
 [
-    'nodes' => [
-        'ksampler' => [
-            'inputs' => [
-                'sampler_name' => 'dpmpp_2m',
-                'scheduler' => 'karras',
-                'cfg' => 7.0,
-                // ...
-            ]
-        ],
-        'load_checkpoint' => [
-            'inputs' => [
-                'ckpt_name' => 'sd-v1-5.safetensors'
-            ]
-        ],
-        'prompt_positive' => [
-            'inputs' => [
-                'value' => 'A cat'
-            ]
-        ],
+    'ksampler' => [
+        'inputs' => [
+            'sampler_name' => 'dpmpp_2m',
+            'scheduler' => 'karras',
+            'cfg' => 7.0,
+            // ...
+        ]
     ],
-    'links' => [...]
+    'load_checkpoint' => [
+        'inputs' => [
+            'ckpt_name' => 'sd-v1-5.safetensors'
+        ]
+    ],
+    'prompt_positive' => [
+        'inputs' => [
+            'value' => 'A cat'
+        ]
+    ],
 ]
 ```
+
+Each concrete pipeline declares the node/property candidates for its workflow. For example, SDXL maps `setSeed()` to `ksampler.seed`, Flux 2 maps it to `RandomNoise.noise_seed`, and Ideogram 4 maps `setCFG()` to both its CFG override and dual-model guider. Ideogram 4 has separate positive and negative model loaders, so use `setModel()`, `setNegativeModel()`, `setLora()`, and `setNegativeModelLora()` when customizing both sides.
 
 ## Package Dependencies
 

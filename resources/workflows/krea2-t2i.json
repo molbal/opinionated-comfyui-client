@@ -1,0 +1,150 @@
+{
+    "text_encode_positive": {
+        "inputs": {
+            "text": "Macro photography, tactile texture, warm terracotta and amber, biomorphic patterns, dramatic low-key lighting, opulent textile weave, intricate organic detail",
+            "clip": [
+                "lora_loader",
+                1
+            ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+            "title": "CLIP Text Encode (Positive Prompt)"
+        }
+    },
+    "vae_decode": {
+        "inputs": {
+            "samples": [
+                "ksampler",
+                0
+            ],
+            "vae": [
+                "vae_loader",
+                0
+            ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+            "title": "VAE Decode"
+        }
+    },
+    "empty_latent_image": {
+        "inputs": {
+            "width": 720,
+            "height": 1280,
+            "batch_size": 1
+        },
+        "class_type": "EmptySD3LatentImage",
+        "_meta": {
+            "title": "EmptySD3LatentImage"
+        }
+    },
+    "vae_loader": {
+        "inputs": {
+            "vae_name": "wan_2.1_vae.safetensors"
+        },
+        "class_type": "VAELoader",
+        "_meta": {
+            "title": "Load VAE"
+        }
+    },
+    "conditioning_zero_out": {
+        "inputs": {
+            "conditioning": [
+                "text_encode_positive",
+                0
+            ]
+        },
+        "class_type": "ConditioningZeroOut",
+        "_meta": {
+            "title": "ConditioningZeroOut"
+        }
+    },
+    "ksampler": {
+        "inputs": {
+            "seed": 69420,
+            "steps": 8,
+            "cfg": 1,
+            "sampler_name": "euler",
+            "scheduler": "normal",
+            "denoise": 1,
+            "model": [
+                "lora_loader",
+                0
+            ],
+            "positive": [
+                "text_encode_positive",
+                0
+            ],
+            "negative": [
+                "conditioning_zero_out",
+                0
+            ],
+            "latent_image": [
+                "empty_latent_image",
+                0
+            ]
+        },
+        "class_type": "KSampler",
+        "_meta": {
+            "title": "KSampler"
+        }
+    },
+    "unet_loader": {
+        "inputs": {
+            "unet_name": "krea2_turbo_bf16-Q8_0.gguf"
+        },
+        "class_type": "UnetLoaderGGUF",
+        "_meta": {
+            "title": "Unet Loader (GGUF)"
+        }
+    },
+    "lora_loader": {
+        "inputs": {
+            "PowerLoraLoaderHeaderWidget": {
+                "type": "PowerLoraLoaderHeaderWidget"
+            },
+            "lora_1": {
+                "on": true,
+                "lora": "krea2\\KNP_V2_copy_copy.safetensors",
+                "strength": 1.03
+            },
+            "➕ Add Lora": "",
+            "model": [
+                "unet_loader",
+                0
+            ],
+            "clip": [
+                "clip_loader",
+                0
+            ]
+        },
+        "class_type": "Power Lora Loader (rgthree)",
+        "_meta": {
+            "title": "Power Lora Loader (rgthree)"
+        }
+    },
+    "clip_loader": {
+        "inputs": {
+            "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+            "type": "krea2",
+            "device": "default"
+        },
+        "class_type": "CLIPLoader",
+        "_meta": {
+            "title": "Load CLIP"
+        }
+    },
+    "save_image_websocket": {
+        "inputs": {
+            "images": [
+                "vae_decode",
+                0
+            ]
+        },
+        "class_type": "SaveImageWebsocket",
+        "_meta": {
+            "title": "Save Image (Websocket)"
+        }
+    }
+}

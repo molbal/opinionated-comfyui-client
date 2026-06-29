@@ -1,0 +1,205 @@
+{
+    "vae_loader": {
+        "inputs": {
+            "vae_name": "flux2-vae.safetensors"
+        },
+        "class_type": "VAELoader",
+        "_meta": {
+            "title": "Load VAE"
+        }
+    },
+    "unet_loader": {
+        "inputs": {
+            "unet_name": "flux-2-klein-9b-Q8_0.gguf"
+        },
+        "class_type": "UnetLoaderGGUF",
+        "_meta": {
+            "title": "Unet Loader (GGUF)"
+        }
+    },
+    "clip_loader": {
+        "inputs": {
+            "clip_name": "Qwen3VL-8B-Instruct-Q8_0.gguf",
+            "type": "flux2"
+        },
+        "class_type": "CLIPLoaderGGUF",
+        "_meta": {
+            "title": "CLIPLoader (GGUF)"
+        }
+    },
+    "conditioning_zero_out": {
+        "inputs": {
+            "conditioning": [
+                "text_encode_positive",
+                0
+            ]
+        },
+        "class_type": "ConditioningZeroOut",
+        "_meta": {
+            "title": "ConditioningZeroOut"
+        }
+    },
+    "sampler_select": {
+        "inputs": {
+            "sampler_name": "euler_ancestral"
+        },
+        "class_type": "KSamplerSelect",
+        "_meta": {
+            "title": "KSamplerSelect"
+        }
+    },
+    "random_noise": {
+        "inputs": {
+            "noise_seed": 256
+        },
+        "class_type": "RandomNoise",
+        "_meta": {
+            "title": "RandomNoise"
+        }
+    },
+    "cfg_guider": {
+        "inputs": {
+            "cfg": 1,
+            "model": [
+                "lora_loader",
+                0
+            ],
+            "positive": [
+                "text_encode_positive",
+                0
+            ],
+            "negative": [
+                "conditioning_zero_out",
+                0
+            ]
+        },
+        "class_type": "CFGGuider",
+        "_meta": {
+            "title": "CFG Guider"
+        }
+    },
+    "sampler_custom_advanced": {
+        "inputs": {
+            "noise": [
+                "random_noise",
+                0
+            ],
+            "guider": [
+                "cfg_guider",
+                0
+            ],
+            "sampler": [
+                "sampler_select",
+                0
+            ],
+            "sigmas": [
+                "flux2_scheduler",
+                0
+            ],
+            "latent_image": [
+                "empty_latent_image",
+                0
+            ]
+        },
+        "class_type": "SamplerCustomAdvanced",
+        "_meta": {
+            "title": "SamplerCustomAdvanced"
+        }
+    },
+    "flux2_scheduler": {
+        "inputs": {
+            "steps": 4,
+            "width": 1088,
+            "height": 2048
+        },
+        "class_type": "Flux2Scheduler",
+        "_meta": {
+            "title": "Flux2Scheduler"
+        }
+    },
+    "vae_decode": {
+        "inputs": {
+            "samples": [
+                "sampler_custom_advanced",
+                0
+            ],
+            "vae": [
+                "vae_loader",
+                0
+            ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+            "title": "VAE Decode"
+        }
+    },
+    "text_encode_positive": {
+        "inputs": {
+            "text": "",
+            "clip": [
+                "lora_loader",
+                1
+            ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+            "title": "CLIP Text Encode (Prompt)"
+        }
+    },
+    "model_sampling_aura_flow": {
+        "inputs": {
+            "shift": 16,
+            "model": [
+                "unet_loader",
+                0
+            ]
+        },
+        "class_type": "ModelSamplingAuraFlow",
+        "_meta": {
+            "title": "ModelSamplingAuraFlow"
+        }
+    },
+    "empty_latent_image": {
+        "inputs": {
+            "width": 1088,
+            "height": 2048,
+            "batch_size": 1
+        },
+        "class_type": "EmptyFlux2LatentImage",
+        "_meta": {
+            "title": "Empty Flux 2 Latent"
+        }
+    },
+    "save_image_websocket": {
+        "inputs": {
+            "images": [
+                "vae_decode",
+                0
+            ]
+        },
+        "class_type": "SaveImageWebsocket",
+        "_meta": {
+            "title": "Save Image (Websocket)"
+        }
+    },
+    "lora_loader": {
+        "inputs": {
+            "PowerLoraLoaderHeaderWidget": {
+                "type": "PowerLoraLoaderHeaderWidget"
+            },
+            "➕ Add Lora": "",
+            "model": [
+                "model_sampling_aura_flow",
+                0
+            ],
+            "clip": [
+                "clip_loader",
+                0
+            ]
+        },
+        "class_type": "Power Lora Loader (rgthree)",
+        "_meta": {
+            "title": "Power Lora Loader (rgthree)"
+        }
+    }
+}

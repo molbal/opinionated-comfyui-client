@@ -9,7 +9,7 @@ trait HasNegativePrompt
     public function setNegativePrompt(string $prompt): static
     {
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('prompt_negative', 'value', $prompt);
+        $this->setAnyNodeInput($this->negativePromptInputs(), $prompt);
 
         return $this;
     }

@@ -13,7 +13,7 @@ trait HasCFG
         }
 
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('ksampler', 'cfg', $cfg);
+        $this->setAnyNodeInput($this->cfgInputs(), $cfg);
 
         return $this;
     }

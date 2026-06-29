@@ -14,7 +14,7 @@ trait HasScheduler
         }
 
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('ksampler', 'scheduler', $scheduler);
+        $this->setAnyNodeInput($this->schedulerInputs(), $scheduler);
 
         return $this;
     }

@@ -13,7 +13,7 @@ trait HasSampler
             $sampler = $sampler->value;
         }
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('ksampler', 'sampler_name', $sampler);
+        $this->setAnyNodeInput($this->samplerInputs(), $sampler);
 
         return $this;
     }

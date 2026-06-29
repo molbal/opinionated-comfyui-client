@@ -9,7 +9,7 @@ trait HasSteps
     public function setSteps(int $steps = 30): static
     {
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('ksampler', 'steps', $steps);
+        $this->setAnyNodeInput($this->stepsInputs(), $steps);
 
         return $this;
     }

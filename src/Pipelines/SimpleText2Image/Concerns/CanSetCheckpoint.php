@@ -9,7 +9,7 @@ trait CanSetCheckpoint
     public function setCheckpoint(string $filename): static
     {
         /** @var $this BaseSimpleText2ImagePipeline */
-        $this->setNodeInput('load_checkpoint', 'ckpt_name', $filename);
+        $this->setAnyNodeInput($this->checkpointInputs(), $filename);
 
         return $this;
     }

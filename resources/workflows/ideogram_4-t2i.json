@@ -1,0 +1,338 @@
+{
+    "resolution_selector": {
+        "inputs": {
+            "aspect_ratio": "3:2 (Photo)",
+            "megapixels": 1,
+            "multiple": 8
+        },
+        "class_type": "ResolutionSelector",
+        "_meta": {
+            "title": "Resolution Selector"
+        }
+    },
+    "empty_latent_image": {
+        "inputs": {
+            "width": [
+                "width_rounding_math",
+                1
+            ],
+            "height": [
+                "height_rounding_math",
+                1
+            ],
+            "batch_size": 1
+        },
+        "class_type": "EmptyFlux2LatentImage",
+        "_meta": {
+            "title": "Empty Flux 2 Latent"
+        }
+    },
+    "sampler_custom_advanced": {
+        "inputs": {
+            "noise": [
+                "random_noise",
+                0
+            ],
+            "guider": [
+                "dual_model_guider",
+                0
+            ],
+            "sampler": [
+                "sampler_select",
+                0
+            ],
+            "sigmas": [
+                "ideogram_scheduler",
+                0
+            ],
+            "latent_image": [
+                "empty_latent_image",
+                0
+            ]
+        },
+        "class_type": "SamplerCustomAdvanced",
+        "_meta": {
+            "title": "SamplerCustomAdvanced"
+        }
+    },
+    "height_rounding_math": {
+        "inputs": {
+            "expression": "max(((a + 15) // 16) * 16, 256)",
+            "values.a": [
+                "height_primitive",
+                0
+            ]
+        },
+        "class_type": "ComfyMathExpression",
+        "_meta": {
+            "title": "Math Expression"
+        }
+    },
+    "width_primitive": {
+        "inputs": {
+            "value": [
+                "resolution_selector",
+                0
+            ]
+        },
+        "class_type": "PrimitiveInt",
+        "_meta": {
+            "title": "Int (Width)"
+        }
+    },
+    "height_primitive": {
+        "inputs": {
+            "value": [
+                "resolution_selector",
+                1
+            ]
+        },
+        "class_type": "PrimitiveInt",
+        "_meta": {
+            "title": "Int (Height)"
+        }
+    },
+    "width_rounding_math": {
+        "inputs": {
+            "expression": "max(((a + 15) // 16) * 16, 256)",
+            "values.a": [
+                "width_primitive",
+                0
+            ]
+        },
+        "class_type": "ComfyMathExpression",
+        "_meta": {
+            "title": "Math Expression"
+        }
+    },
+    "ideogram_scheduler": {
+        "inputs": {
+            "steps": 12,
+            "width": [
+                "width_rounding_math",
+                1
+            ],
+            "height": [
+                "height_rounding_math",
+                1
+            ],
+            "mu": 0.5,
+            "std": 1.75
+        },
+        "class_type": "Ideogram4Scheduler",
+        "_meta": {
+            "title": "Ideogram 4 Scheduler"
+        }
+    },
+    "sampler_select": {
+        "inputs": {
+            "sampler_name": "gradient_estimation"
+        },
+        "class_type": "KSamplerSelect",
+        "_meta": {
+            "title": "KSamplerSelect"
+        }
+    },
+    "model_sampling_aura_flow": {
+        "inputs": {
+            "shift": 3,
+            "model": [
+                "lora_loader",
+                0
+            ]
+        },
+        "class_type": "ModelSamplingAuraFlow",
+        "_meta": {
+            "title": "ModelSamplingAuraFlow"
+        }
+    },
+    "cfg_override": {
+        "inputs": {
+            "cfg": 3,
+            "start_percent": 0.7,
+            "end_percent": 1,
+            "model": [
+                "model_sampling_aura_flow",
+                0
+            ]
+        },
+        "class_type": "CFGOverride",
+        "_meta": {
+            "title": "CFG Override"
+        }
+    },
+    "text_encode_positive": {
+        "inputs": {
+            "text": [
+                "prompt_positive",
+                0
+            ],
+            "clip": [
+                "lora_loader",
+                1
+            ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+            "title": "CLIP Text Encode (Positive Prompt)"
+        }
+    },
+    "conditioning_zero_out": {
+        "inputs": {
+            "conditioning": [
+                "text_encode_positive",
+                0
+            ]
+        },
+        "class_type": "ConditioningZeroOut",
+        "_meta": {
+            "title": "ConditioningZeroOut"
+        }
+    },
+    "vae_decode": {
+        "inputs": {
+            "samples": [
+                "sampler_custom_advanced",
+                0
+            ],
+            "vae": [
+                "vae_loader",
+                0
+            ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+            "title": "VAE Decode"
+        }
+    },
+    "random_noise": {
+        "inputs": {
+            "noise_seed": 80085
+        },
+        "class_type": "RandomNoise",
+        "_meta": {
+            "title": "RandomNoise"
+        }
+    },
+    "dual_model_guider": {
+        "inputs": {
+            "cfg": 6,
+            "model": [
+                "cfg_override",
+                0
+            ],
+            "positive": [
+                "text_encode_positive",
+                0
+            ],
+            "model_negative": [
+                "negative_model_loader",
+                0
+            ],
+            "negative": [
+                "conditioning_zero_out",
+                0
+            ]
+        },
+        "class_type": "DualModelGuider",
+        "_meta": {
+            "title": "Dual Model CFG Guider"
+        }
+    },
+    "vae_loader": {
+        "inputs": {
+            "vae_name": "flux2-vae.safetensors"
+        },
+        "class_type": "VAELoader",
+        "_meta": {
+            "title": "Load VAE"
+        }
+    },
+    "prompt_positive": {
+        "inputs": {
+            "value": ""
+        },
+        "class_type": "PrimitiveStringMultiline",
+        "_meta": {
+            "title": "Positive prompt"
+        }
+    },
+    "clip_loader": {
+        "inputs": {
+            "clip_name": "Qwen3VL-8B-Instruct-Q8_0.gguf",
+            "type": "ideogram4"
+        },
+        "class_type": "CLIPLoaderGGUF",
+        "_meta": {
+            "title": "CLIPLoader (GGUF)"
+        }
+    },
+    "model_loader": {
+        "inputs": {
+            "unet_name": "ideogram4_nvfp4_mixed.safetensors",
+            "weight_dtype": "default"
+        },
+        "class_type": "UNETLoader",
+        "_meta": {
+            "title": "Load Diffusion Model"
+        }
+    },
+    "negative_model_loader": {
+        "inputs": {
+            "unet_name": "ideogram4_unconditional_nvfp4_mixed.safetensors",
+            "weight_dtype": "default"
+        },
+        "class_type": "UNETLoader",
+        "_meta": {
+            "title": "Load Diffusion Model"
+        }
+    },
+    "save_image_websocket": {
+        "inputs": {
+            "images": [
+                "vae_decode",
+                0
+            ]
+        },
+        "class_type": "SaveImageWebsocket",
+        "_meta": {
+            "title": "Save Image (Websocket)"
+        }
+    },
+    "lora_loader": {
+        "inputs": {
+            "PowerLoraLoaderHeaderWidget": {
+                "type": "PowerLoraLoaderHeaderWidget"
+            },
+            "➕ Add Lora": "",
+            "model": [
+                "model_loader",
+                0
+            ],
+            "clip": [
+                "clip_loader",
+                0
+            ]
+        },
+        "class_type": "Power Lora Loader (rgthree)",
+        "_meta": {
+            "title": "Power Lora Loader (rgthree)"
+        }
+    },
+    "negative_model_lora_loader": {
+        "inputs": {
+            "PowerLoraLoaderHeaderWidget": {
+                "type": "PowerLoraLoaderHeaderWidget"
+            },
+            "➕ Add Lora": "",
+            "model": [
+                "negative_model_loader",
+                0
+            ]
+        },
+        "class_type": "Power Lora Loader (rgthree)",
+        "_meta": {
+            "title": "Power Lora Loader (rgthree)"
+        }
+    }
+}
