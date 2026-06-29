@@ -174,6 +174,7 @@ Common text-to-image setters:
 | `setLora(string $filename, float|int $strength = 1, int $slot = 1, bool $on = true)` | Sets a LoRA slot on the primary LoRA loader. |
 | `setInputImageUrl(string $url, int $slot = 1)` | Sets one image-to-image input URL. |
 | `setInputImageUrls(array $urls)` | Sets up to five image-to-image input URLs. |
+| `setInputImageCount(int $count)` | Sets how many image-to-image reference slots should stay active. |
 
 Krea 2 example:
 
@@ -227,9 +228,6 @@ $workflow = (new Flux2Klein4BImage2ImagePipeline)
     ->setInputImageUrls([
         'https://example.com/reference-1.png',
         'https://example.com/reference-2.png',
-        'https://example.com/reference-3.png',
-        'https://example.com/reference-4.png',
-        'https://example.com/reference-5.png',
     ])
     ->setModel('flux-2-klein-4b-Q8_0.gguf')
     ->setClip('Qwen3-4B-Q4_K_M.gguf')
@@ -238,10 +236,11 @@ $workflow = (new Flux2Klein4BImage2ImagePipeline)
     ->setSteps(4)
     ->setSeed(257)
     ->setCFG(1)
+    ->setOutputImageSize(1344, 768)
     ->getWorkflow();
 ```
 
-Image-to-image input images must be absolute `http://` or `https://` URLs. Flux image-to-image workflows derive width, height, and batch size from the first input image, so `setOutputImageSize()` is intentionally not available for those workflows.
+Image-to-image input images must be absolute `http://` or `https://` URLs. Flux image-to-image workflows derive width, height, and batch size from the first input image by default. Calling `setOutputImageSize()` replaces the width and height links with explicit values. When fewer than five input images are active, the returned workflow prunes the unused `reference_image_*`, `reference_vae_encode_*`, and `reference_latent_*` nodes and rewires the positive conditioning chain to the last active reference latent.
 
 Z Image Turbo example:
 

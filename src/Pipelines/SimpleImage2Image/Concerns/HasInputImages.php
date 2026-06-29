@@ -19,6 +19,7 @@ trait HasInputImages
         }
 
         $this->setAnyNodeInput([$imageInputs[$slot]], $url);
+        $this->activateInputImageSlot($slot);
 
         return $this;
     }
@@ -33,17 +34,25 @@ trait HasInputImages
      */
     public function setInputImageUrls(array $urls): static
     {
+        if ($urls === []) {
+            throw new InvalidArgumentException('At least one input image URL is required.');
+        }
+
         if (count($urls) > count($this->inputImageInputs())) {
             throw new InvalidArgumentException('Too many input image URLs provided for this workflow.');
         }
 
         if (array_is_list($urls)) {
+            $this->setInputImageCount(count($urls));
+
             foreach ($urls as $index => $url) {
                 $this->setInputImageUrl($url, $index + 1);
             }
 
             return $this;
         }
+
+        $this->setInputImageCount((int) max(array_keys($urls)));
 
         foreach ($urls as $slot => $url) {
             $this->setInputImageUrl($url, (int) $slot);

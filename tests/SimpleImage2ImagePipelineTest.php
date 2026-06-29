@@ -43,7 +43,7 @@ it('loads flux image to image workflows with semantic node ids', function (strin
 ]);
 
 it('updates flux image to image workflow inputs', function (string $pipeline_class, string $model) {
-    $workflow = (new $pipeline_class)
+    $pipeline = (new $pipeline_class)
         ->setPositivePrompt('Keep the composition and render as watercolor')
         ->setCFG(2)
         ->setSampler('euler')
@@ -59,10 +59,12 @@ it('updates flux image to image workflow inputs', function (string $pipeline_cla
             3 => 'https://example.com/reference-3.png',
             4 => 'https://example.com/reference-4.png',
             5 => 'https://example.com/reference-5.png',
-        ])
-        ->getWorkflow();
+        ]);
 
-    expect($workflow['text_encode_positive']['inputs']['text'])->toBe('Keep the composition and render as watercolor')
+    $workflow = $pipeline->getWorkflow();
+
+    expect($pipeline->getInputImageCount())->toBe(5)
+        ->and($workflow['text_encode_positive']['inputs']['text'])->toBe('Keep the composition and render as watercolor')
         ->and($workflow['cfg_guider']['inputs']['cfg'])->toBe(2)
         ->and($workflow['sampler_select']['inputs']['sampler_name'])->toBe('euler')
         ->and($workflow['flux2_scheduler']['inputs']['steps'])->toBe(9)
@@ -84,6 +86,63 @@ it('updates flux image to image workflow inputs', function (string $pipeline_cla
     'flux 2 klein 4b image to image' => [Flux2Klein4BImage2ImagePipeline::class, 'flux-2-klein-4b-Q8_0.gguf'],
     'flux 2 klein 9b image to image' => [Flux2Klein9BImage2ImagePipeline::class, 'flux-2-klein-9b-Q8_0.gguf'],
 ]);
+
+it('prunes inactive image to image reference nodes from the returned workflow', function () {
+    $pipeline = (new SimpleImage2ImagePipeline)
+        ->setInputImageUrls([
+            'https://example.com/reference-1.png',
+            'https://example.com/reference-2.png',
+        ]);
+
+    $workflow = $pipeline->getWorkflow();
+
+    expect($pipeline->getInputImageCount())->toBe(2)
+        ->and($workflow)->toHaveKeys([
+            'reference_image_1',
+            'reference_image_2',
+            'reference_vae_encode_1',
+            'reference_vae_encode_2',
+            'reference_latent_1',
+            'reference_latent_2',
+        ])
+        ->and($workflow)->not->toHaveKeys([
+            'reference_image_3',
+            'reference_image_4',
+            'reference_image_5',
+            'reference_vae_encode_3',
+            'reference_vae_encode_4',
+            'reference_vae_encode_5',
+            'reference_latent_3',
+            'reference_latent_4',
+            'reference_latent_5',
+        ])
+        ->and($workflow['reference_latent_1']['inputs']['conditioning'])->toBe(['text_encode_positive', 0])
+        ->and($workflow['reference_latent_2']['inputs']['conditioning'])->toBe(['reference_latent_1', 0])
+        ->and($workflow['cfg_guider']['inputs']['positive'])->toBe(['reference_latent_2', 0]);
+});
+
+it('keeps image to image output size linked to the first reference image by default', function () {
+    $workflow = (new SimpleImage2ImagePipeline)
+        ->setInputImageUrl('https://example.com/reference.png')
+        ->getWorkflow();
+
+    expect($workflow['flux2_scheduler']['inputs']['width'])->toBe(['reference_image_size', 0])
+        ->and($workflow['flux2_scheduler']['inputs']['height'])->toBe(['reference_image_size', 1])
+        ->and($workflow['empty_latent_image']['inputs']['width'])->toBe(['reference_image_size', 0])
+        ->and($workflow['empty_latent_image']['inputs']['height'])->toBe(['reference_image_size', 1]);
+});
+
+it('overrides image to image output size by replacing image size links', function () {
+    $workflow = (new SimpleImage2ImagePipeline)
+        ->setInputImageUrl('https://example.com/reference.png')
+        ->setOutputImageSize(1344, 768)
+        ->getWorkflow();
+
+    expect($workflow['flux2_scheduler']['inputs']['width'])->toBe(1344)
+        ->and($workflow['flux2_scheduler']['inputs']['height'])->toBe(768)
+        ->and($workflow['empty_latent_image']['inputs']['width'])->toBe(1344)
+        ->and($workflow['empty_latent_image']['inputs']['height'])->toBe(768);
+});
 
 it('provides a simple image to image default pipeline', function () {
     $workflow = (new SimpleImage2ImagePipeline)
@@ -109,9 +168,9 @@ it('throws when too many image to image inputs are provided', function () {
     ]);
 })->throws(InvalidArgumentException::class, 'Too many input image URLs provided for this workflow.');
 
-it('does not allow manual output sizing for flux image to image workflows', function () {
-    (new SimpleImage2ImagePipeline)->setOutputImageSize(1024, 1024);
-})->throws(InvalidArgumentException::class, 'None of the provided node inputs were found in the workflow.');
+it('requires at least one image to image input image URL when setting input image URLs', function () {
+    (new SimpleImage2ImagePipeline)->setInputImageUrls([]);
+})->throws(InvalidArgumentException::class, 'At least one input image URL is required.');
 
 it('queues image to image pipelines through the generic workflow contract', function () {
     $client = new class('localhost:8188') extends ComfyClient
